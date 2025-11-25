@@ -1,68 +1,112 @@
 using System;
-using System.Collections.Generic;
+using System.Numerics;
+using System.Runtime.CompilerServices;
 
-public static class LongestSubstring
+public static class SumOfTwoSquares
 {
-    
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public static int LengthOfLongestSubstring(string s)
+    public static bool IsSumOfTwoSquares(int n)
     {
-        if (string.IsNullOrEmpty(s)) return 0;
-        if (s.Length == 1) return 1;
+        if (n < 0) return false;
+        if (n == 0) return true;
 
-        int[] charIndex = new int[128]; 
-        Array.Fill(charIndex, -1);
+        while ((n & 3) == 0) 
+            n >>= 2;
 
-        int maxLength = 0;
-        int left = 0;
+        while ((n & 1) == 0)
+            n >>= 1;
 
-        for (int right = 0; right < s.Length; right++)
+        for (int factor = 3; factor * factor <= n; factor += 2)
         {
-            char c = s[right];
+            if (n % factor != 0) continue;
 
-            if (charIndex[c] >= left)
+            int count = 0;
+            while (n % factor == 0)
             {
-                left = charIndex[c] + 1;
+                count++;
+                n /= factor;
             }
 
-            charIndex[c] = right;
-            maxLength = Math.Max(maxLength, right - left + 1);
+            if ((factor & 3) == 3 && (count & 1) == 1)
+                return false;
         }
 
-        return maxLength;
+        if (n > 1 && (n & 3) == 3)
+            return false;
+
+        return true;
     }
 
-    // Return the actual substring (not just length)
-    public static string GetLongestSubstring(string s)
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static bool IsSumOfTwoSquares(long n)
     {
-        if (string.IsNullOrEmpty(s)) return "";
-        if (s.Length == 1) return s;
+        if (n < 0) return false;
+        if (n == 0) return true;
 
-        int[] charIndex = new int[128];
-        Array.Fill(charIndex, -1);
+        // Remove factors of 4
+        while ((n & 3) == 0)
+            n >>= 2;
 
-        int maxLength = 0;
-        int start = 0;
-        int left = 0;
+        // Remove factors of 2
+        while ((n & 1) == 0)
+            n >>= 1;
 
-        for (int right = 0; right < s.Length; right++)
+        for (long factor = 3; factor * factor <= n; factor += 2)
         {
-            char c = s[right];
+            if (n % factor != 0) continue;
 
-            if (charIndex[c] >= left)
+            int count = 0;
+            while (n % factor == 0)
             {
-                left = charIndex[c] + 1;
+                count++;
+                n /= factor;
             }
 
-            charIndex[c] = right;
-
-            if (right - left + 1 > maxLength)
-            {
-                maxLength = right - left + 1;
-                start = left;
-            }
+            if ((factor & 3) == 3 && (count & 1) == 1)
+                return false;
         }
 
-        return s.Substring(start, maxLength);
+        if (n > 1 && (n & 3) == 3)
+            return false;
+
+        return true;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static bool IsSumOfTwoSquaresFast(int n)
+    {
+        if (n < 0) return false;
+
+        if (n <= 2) return true;
+
+        while ((n & 3) == 0) n >>= 2;
+        if (n == 1) return true;
+
+        while ((n & 1) == 0) n >>= 1;
+
+        if (n % 3 == 0)
+        {
+            int cnt = 0;
+            while (n % 3 == 0) { n /= 3; cnt++; }
+            if ((cnt & 1) == 1) return false;
+        }
+
+        int sqrt = (int)Math.Sqrt(n);
+        for (int i = 5; i <= sqrt; i += 4)
+        {
+            if (n % i != 0) continue;
+            int cnt = 0;
+            while (n % i == 0) { n /= i; cnt++; }
+            if ((i & 3) == 3 && (cnt & 1) == 1) return false;
+
+            int j = i + 2;
+            if (j > sqrt) break;
+            if (n % j != 0) continue;
+            cnt = 0;
+            while (n % j == 0) { n /= j; cnt++; }
+            if ((j & 3) == 3 && (cnt & 1) == 1) return false;
+        }
+
+        return n == 1 || (n & 3) != 3;
     }
 }
